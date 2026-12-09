@@ -285,6 +285,13 @@ export abstract class BaseToolHandler<TArgs = any> {
         );
 
         if (!resolution) {
+            // A single account and a calendar given by its ID: let Google decide. The registry only
+            // sees calendars in the account's calendar list, so a calendar shared with write access
+            // but never added to that list would be refused here although Google accepts the call.
+            if (accounts.size === 1 && (calendarNameOrId === 'primary' || calendarNameOrId.includes('@'))) {
+                const [[onlyAccountId, onlyClient]] = Array.from(accounts.entries());
+                return { client: onlyClient, accountId: onlyAccountId, calendarId: calendarNameOrId, wasAutoSelected: true };
+            }
             const availableAccounts = Array.from(accounts.keys()).join(', ');
             const accessType = operation === 'write' ? 'write' : 'read';
             throw new McpError(
