@@ -92,4 +92,11 @@ describe('CreateEventHandler - multi-account selection', () => {
 
     await expect(handler.runTool(baseArgs, accounts)).rejects.toThrow(/No account has write access/i);
   });
+
+  it('falls back to the only account for a calendar ID missing from its calendar list', async () => {
+    const single = new Map([['normal', workClient]]);
+    const resolved = await (handler as any).getClientWithAutoSelection(undefined, 'team@company.com', single, 'write');
+    expect(resolved.accountId).toBe('normal');
+    expect(resolved.calendarId).toBe('team@company.com');
+  });
 });
